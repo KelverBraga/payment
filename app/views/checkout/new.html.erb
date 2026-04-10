@@ -1,0 +1,35 @@
+<h1>Checkout</h1>
+
+<%= form_tag checkout_create_path, id: 'payment-form' do %>
+  <input type="text" name="name" placeholder="Seu nome" required><br><br>
+  <input type="email" name="email" placeholder="Seu email" required><br><br>
+
+  <div id="card-element"></div>
+  <div id="card-errors" style="color: red;"></div><br>
+
+  <%= hidden_field_tag :stripeToken %>
+
+  <button type="submit">Pagar R$ 50,00</button>
+
+<% end %>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  const stripe = Stripe('<%= ENV["STRIPE_PUBLISHABLE_KEY"] %>');
+  const elements = stripe.elements();
+  const card = elements.create('card');
+  card.mount('#card-element');
+
+  const form = document.getElementById('payment-form');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { token, error } = await stripe.createToken(card);
+    if (error) {
+      document.getElementById('card-errors').textContent = error.message;
+    } else {
+      document.querySelector('[name=stripeToken]').value = token.id;
+      form.submit();
+    }
+  });
+  
+</script>
